@@ -1,0 +1,168 @@
+# 🚀 Smart Pass System Startup Guide
+
+This guide will help you set up, secure, and launch the Smart Pass System for colleges and students. It covers backend, frontend, environment, security, and deployment steps. **Read carefully and update all sensitive values before going live!**
+
+---
+
+## 1. Project Structure
+
+- **Frontend:** React + TypeScript (src/)
+- **Backend:** Node.js + Express + MongoDB (src/backend/)
+- **Shared:** API, models, and utility code
+
+---
+
+## 2. Quick Start
+
+### Prerequisites
+- Node.js (v18+ recommended)
+- MongoDB Atlas account (or local MongoDB)
+- Gmail account for email notifications
+
+### Installation
+1. **Clone the repository**
+2. **Install dependencies**
+   - Root: `npm install`
+   - Backend: `cd src/backend && npm install`
+3. **Configure environment variables**
+   - Copy `src/backend/.env` and update all secrets (see below)
+4. **Start backend**
+   - `cd src/backend && npm run dev` (development)
+5. **Start frontend**
+   - From root: `npm run dev`
+
+---
+
+## 3. Environment Variables (Backend)
+
+**Update all secrets before production!**
+
+- `MONGODB_URI`: Your MongoDB connection string
+- `JWT_SECRET`: Strong random string for JWT
+- `SESSION_SECRET`: Strong random string for sessions
+- `EMAIL_USER`/`EMAIL_PASS`: Gmail credentials (use App Passwords, never your main password)
+- `CLOUDINARY_*`: Cloudinary API keys for file uploads
+- `RAZORPAY_*`: Razorpay test/production keys
+- `FRONTEND_URL`: Your deployed frontend URL
+
+**Never commit real secrets to version control!**
+
+---
+
+## 4. Security Checklist
+
+- [ ] Change all default secrets in `.env` (JWT, session, email, DB, etc.)
+- [ ] Use HTTPS in production (set `cookie.secure` and `FRONTEND_URL`)
+- [ ] Set `NODE_ENV=production` in production
+- [ ] Restrict CORS to your frontend domain
+- [ ] Use strong passwords for all admin/master accounts
+- [ ] Enable 2FA for email accounts
+- [ ] Regularly update dependencies
+- [ ] Monitor MongoDB Atlas for suspicious activity
+
+---
+
+
+## 5. What Needs to Be Changed (MANDATORY)
+
+Before deploying, you **must** make the following changes:
+
+- **Change all secrets in `.env`**: Replace all example/default values for `JWT_SECRET`, `SESSION_SECRET`, `EMAIL_USER`, `EMAIL_PASS`, `CLOUDINARY_*`, `RAZORPAY_*`, and `MONGODB_URI` with your own strong, unique values. Never use the provided example credentials in production.
+- **Email credentials**: Use a Gmail App Password (not your main password) and a dedicated email account for sending system emails.
+- **Cloudinary/Razorpay**: Register your own accounts and use your own API keys. Do not use the test/demo keys in production.
+- **Frontend URL**: Set `FRONTEND_URL` in `.env` to your actual deployed frontend domain (e.g., `https://yourdomain.com`).
+- **CORS**: In `server.js`, restrict the CORS origin to your frontend domain only (not `*` or `localhost`).
+- **Admin/master users**: After initial setup, log in as all admin/master accounts and change their passwords to strong, unique values. Remove or disable any default/demo users.
+- **Database**: Use a new, private MongoDB database for production. Do not use the development/test database.
+- **HTTPS**: Deploy both frontend and backend behind HTTPS (SSL/TLS). Never use plain HTTP in production.
+- **Session/Cookie Security**: Ensure `cookie.secure` is set to `true` in production and that cookies are set with `SameSite=Strict` if possible.
+- **Environment**: Set `NODE_ENV=production` in your environment variables for production deployments.
+- **Dependency Updates**: Regularly update all dependencies to patch security vulnerabilities.
+- **File Uploads**: Ensure the `uploads/` directory is not publicly writable and restrict file types and sizes as needed.
+
+---
+
+## 6. Security Analysis: How Secure Is It?
+
+### Security Features Provided
+
+- **Authentication**: Uses JWT for API auth and session-based auth for web. Passwords are hashed with bcrypt.
+- **Role-Based Access Control**: Middleware restricts access to sensitive routes by user role.
+- **Rate Limiting**: Login endpoints are rate-limited to prevent brute-force attacks.
+- **Helmet**: Sets HTTP security headers to mitigate common attacks (XSS, clickjacking, etc.).
+- **CORS**: Can be restricted to only allow requests from your frontend domain.
+- **Input Validation**: Most controllers validate required fields and check for duplicates.
+- **Password Reset**: Secure password reset with OTP and security questions.
+- **Email Verification**: Registration and critical actions require email verification.
+- **MongoDB**: Uses Mongoose, which helps prevent injection attacks if queries are parameterized.
+- **File Uploads**: Uses multer and Cloudinary for secure file handling.
+
+### What Attacks Are Mitigated?
+
+- **Brute-force login**: Rate limiting and account lockout after failed attempts.
+- **XSS (Cross-Site Scripting)**: Helmet sets headers; React escapes output by default.
+- **CSRF (Cross-Site Request Forgery)**: JWT and CORS help, but consider adding CSRF tokens for extra protection.
+- **Session hijacking**: Secure cookies, session expiration, and HTTPS recommended.
+- **SQL/NoSQL Injection**: Mongoose ORM and input validation reduce risk.
+- **File upload abuse**: File type/size limits and Cloudinary offload risk.
+- **Email spoofing**: Uses authenticated SMTP (Gmail) for sending emails.
+
+### What Risks Remain? (What You Should Still Do)
+
+- **Do NOT use any default/test credentials or secrets in production.**
+- **Always use HTTPS** to prevent MITM attacks.
+- **Monitor your MongoDB Atlas** for unauthorized access and enable IP whitelisting.
+- **Regularly audit and update dependencies** to patch new vulnerabilities.
+- **Consider adding CSRF protection** for web forms if you expose cookie-based sessions to browsers.
+- **Set up logging and monitoring** for suspicious activity (failed logins, etc.).
+- **Review file upload logic** to ensure only allowed file types are accepted.
+- **Educate all admins** to use strong, unique passwords and never share credentials.
+
+### Summary
+
+If you follow all the above steps and recommendations, your deployment will be secure against most common web attacks (brute-force, XSS, basic CSRF, injection, etc.). However, security is an ongoing process—always monitor, update, and review your setup.
+
+---
+
+## 6. Deployment
+
+- Deploy backend (Node.js) to a secure server (e.g., Render, Heroku, AWS, DigitalOcean)
+- Deploy frontend (React) to Vercel, Netlify, or similar
+- Set all environment variables in your deployment platform
+- Use HTTPS everywhere
+
+---
+
+## 7. Usage Guide
+
+- **Colleges**: Register via the registration form. Await master admin approval.
+- **Students**: Register using college code. Apply for bus pass, upload documents, track status.
+- **Admins/Principals/Depot**: Use dashboard for approvals, pass generation, and management.
+
+---
+
+## 8. Troubleshooting
+
+- Check logs for errors (backend console, deployment platform)
+- Ensure all environment variables are set
+- Verify MongoDB and email credentials
+- For CORS issues, check `FRONTEND_URL` and CORS config
+
+---
+
+## 9. API & Customization
+
+- See `src/backend/routes/` for API endpoints
+- See `src/backend/controllers/` for business logic
+- See `src/components/` for frontend UI
+- Update branding, email templates, and UI as needed
+
+---
+
+## 10. Contact & Support
+
+- For issues, open a GitHub issue or contact the maintainer
+
+---
+
+**Secure your deployment! Change all secrets and credentials before going live.**
